@@ -3,6 +3,8 @@ app.py — POS La Casa del Chilaquil
 Punto de entrada principal de la aplicación Streamlit.
 """
 import streamlit as st
+import os
+os.environ["DATABASE_URL"] = "postgresql://postgres.hhxrtavyirwbhmiaargl:Constitucional1.@aws-1-us-east-1.pooler.supabase.com:5432/postgres"
 from database import init_db
 
 # ── Configuración de página (DEBE ser lo primero) ──────────────────────────

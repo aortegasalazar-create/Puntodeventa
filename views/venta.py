@@ -7,7 +7,7 @@ def _agregar(prod):
         if item["id"] == prod["id"]:
             item["cantidad"] += 1
             return
-    st.session_state.carrito.append({"id": prod["id"], "nombre": prod["nombre"], "precio": prod["precio"], "cantidad": 1, "emoji": prod["imagen_emoji"], "notas": ""})
+    st.session_state.carrito.append({"id": prod["id"], "nombre": prod["nombre"], "precio": float(prod["precio"]), "cantidad": 1, "emoji": prod["imagen_emoji"], "notas": ""})
 
 def _grid(lista, prefijo):
     if not lista:
@@ -20,7 +20,7 @@ def _grid(lista, prefijo):
             with cols[j]:
                 sin_stock = p["stock"] <= 0
                 stock_txt = "❌ Sin stock" if sin_stock else f"⚠️ {p['stock']}" if p["stock"] <= 5 else f"Stock: {p['stock']}"
-                if st.button(f"{p['imagen_emoji']} {p['nombre']}\n${p['precio']:.0f}  ·  {stock_txt}", key=f"{prefijo}_{p['id']}_{i}_{j}", disabled=sin_stock, use_container_width=True):
+                if st.button(f"{p['imagen_emoji']} {p['nombre']}\n${float(p['precio']):.0f}  ·  {stock_txt}", key=f"{prefijo}_{p['id']}_{i}_{j}", disabled=sin_stock, use_container_width=True):
                     _agregar(p)
                     st.rerun()
 
@@ -96,7 +96,7 @@ def render_venta():
             subtotal = sum(i["precio"]*i["cantidad"] for i in carrito)
             desc = st.number_input("Descuento $", min_value=0.0, max_value=float(subtotal), value=0.0, step=5.0, key="desc_inp")
             envio = float(st.session_state.get("envio_inp", 30)) if tipo == "delivery" else 0.0
-            total = subtotal - desc + envio
+            total = float(subtotal) - float(desc) + float(envio)
             st.metric("Subtotal", f"${subtotal:.2f}")
             st.markdown(f"<div style='font-family:serif;font-size:28px;font-weight:900;color:#c0392b;text-align:center;padding:10px 0;'>TOTAL: ${total:.2f}</div>", unsafe_allow_html=True)
             metodo = st.radio("Pago", ["efectivo","tarjeta","transferencia"], format_func=lambda x: {"efectivo":"💵 Efectivo","tarjeta":"💳 Tarjeta","transferencia":"📱 Transferencia"}[x], horizontal=True, key="metodo_sel")
